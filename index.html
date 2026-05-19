@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEXON — Word Scramble & Speed Test</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body data-theme="dark">
+
+  <!-- Animated background -->
+  <canvas id="particle-canvas"></canvas>
+  <div class="grid-overlay"></div>
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+    <span class="theme-icon">☀</span>
+  </button>
+
+  <!-- Sound Toggle -->
+  <button class="sound-toggle" id="soundToggle" aria-label="Toggle sound">
+    <span class="sound-icon">♪</span>
+  </button>
+
+  <!-- Main Container -->
+  <div class="app-container">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-lex">LEX</span><span class="logo-on">ON</span>
+      </div>
+      <p class="tagline">Unscramble. Outrun. Dominate.</p>
+    </header>
+
+    <!-- Daily Challenge Banner -->
+    <div class="daily-banner" id="dailyBanner">
+      <span class="daily-icon">⚡</span>
+      <span>DAILY CHALLENGE ACTIVE</span>
+      <button class="daily-btn" id="dailyChallengeBtn" aria-label="Start daily challenge">START</button>
+    </div>
+
+    <!-- Difficulty Selector -->
+    <div class="difficulty-row" role="group" aria-label="Select difficulty">
+      <button class="diff-btn active" data-difficulty="easy" aria-pressed="true">EASY</button>
+      <button class="diff-btn" data-difficulty="medium" aria-pressed="false">MEDIUM</button>
+      <button class="diff-btn" data-difficulty="hard" aria-pressed="false">HARD</button>
+    </div>
+
+    <!-- Stats Dashboard -->
+    <div class="stats-grid" aria-label="Game statistics">
+      <div class="stat-card">
+        <span class="stat-label">SCORE</span>
+        <span class="stat-value" id="statScore">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">WPM</span>
+        <span class="stat-value" id="statWpm">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">ACCURACY</span>
+        <span class="stat-value" id="statAccuracy">100%</span>
+      </div>
+      <div class="stat-card streak-card">
+        <span class="stat-label">STREAK</span>
+        <span class="stat-value" id="statStreak">0</span>
+        <span class="stat-sub" id="statBestStreak">BEST: 0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">COMBO</span>
+        <span class="stat-value combo-value" id="statCombo">×1</span>
+      </div>
+    </div>
+
+    <!-- Game Card -->
+    <main class="game-card" id="gameCard" aria-live="polite">
+
+      <!-- Round / Word count -->
+      <div class="round-bar">
+        <span id="roundLabel">ROUND 1</span>
+        <span id="wordCount">WORD 1/10</span>
+      </div>
+
+      <!-- Timer -->
+      <div class="timer-section" aria-label="Timer">
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-progress" id="ringProgress" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="timer-inner">
+            <span class="timer-num" id="timerNum">30</span>
+            <span class="timer-sec">SEC</span>
+          </div>
+        </div>
+        <div class="timer-bar-wrap" aria-hidden="true">
+          <div class="timer-bar" id="timerBar"></div>
+        </div>
+      </div>
+
+      <!-- Scrambled Word -->
+      <div class="scramble-section">
+        <p class="scramble-hint">UNSCRAMBLE THIS WORD</p>
+        <div class="scramble-word" id="scrambleWord" aria-label="Scrambled word"></div>
+        <div class="letter-tiles" id="letterTiles" aria-hidden="true"></div>
+      </div>
+
+      <!-- Input Section -->
+      <div class="input-section">
+        <div class="input-wrap" id="inputWrap">
+          <input
+            type="text"
+            id="answerInput"
+            class="answer-input"
+            placeholder="Type your answer..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="Type the unscrambled word here"
+          />
+          <span class="input-cursor"></span>
+        </div>
+        <button class="submit-btn" id="submitBtn" aria-label="Submit answer">
+          <span>SUBMIT</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+
+      <!-- Feedback -->
+      <div class="feedback-msg" id="feedbackMsg" aria-live="assertive"></div>
+
+      <!-- Action Buttons -->
+      <div class="action-row">
+        <button class="skip-btn" id="skipBtn" aria-label="Skip this word">SKIP WORD</button>
+        <button class="hint-btn" id="hintBtn" aria-label="Get a hint">HINT (-5)</button>
+        <button class="restart-btn" id="restartBtn" aria-label="Restart game">RESTART</button>
+      </div>
+
+    </main>
+
+    <!-- High Scores -->
+    <section class="high-scores-panel" id="highScoresPanel" aria-label="High scores">
+      <h2 class="hs-title">HIGH SCORES</h2>
+      <ol class="hs-list" id="hsList" aria-label="Leaderboard"></ol>
+    </section>
+
+  </div><!-- /app-container -->
+
+  <!-- Game Over Modal -->
+  <div class="modal-overlay" id="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-glow"></div>
+      <h2 class="modal-title" id="modalTitle">GAME OVER</h2>
+      <div class="modal-grade" id="modalGrade">B+</div>
+      <p class="modal-subtitle" id="modalSubtitle">Not bad, keep grinding.</p>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <span class="ms-label">FINAL SCORE</span>
+          <span class="ms-val" id="mScore">0</span>
+        </div>
+        <div class="modal-stat">
+          <span class="ms-label">AVG WPM</span>
+          <span class="ms-val" id="mWpm">0</span>
+        </div>
+        <div class="modal-stat">
+          <span class="ms-label">ACCURACY</span>
+          <span class="ms-val" id="mAccuracy">0%</span>
+        </div>
+        <div class="modal-stat">
+          <span class="ms-label">BEST STREAK</span>
+          <span class="ms-val" id="mStreak">0</span>
+        </div>
+        <div class="modal-stat">
+          <span class="ms-label">CORRECT</span>
+          <span class="ms-val correct-col" id="mCorrect">0</span>
+        </div>
+        <div class="modal-stat">
+          <span class="ms-label">WRONG</span>
+          <span class="ms-val wrong-col" id="mWrong">0</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn primary" id="modalRestartBtn">PLAY AGAIN</button>
+        <button class="modal-btn secondary" id="modalShareBtn">SHARE SCORE</button>
+      </div>
+      <div id="newHighScoreBadge" class="new-hs-badge" hidden>🏆 NEW HIGH SCORE!</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
